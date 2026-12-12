@@ -1,0 +1,94 @@
+\documentclass[11pt,letterpaper,reqno]{amsart}
+\usepackage{amssymb}
+\usepackage[textwidth=6.1in,textheight=9.05in,centering]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\title[Endpoint dependence of the spectrum]{Endpoint dependence of the spectrum on the integer time scale}
+\author{John M. Davis}
+\date{December 12, 2026}
+\hypersetup{pdftitle={Endpoint dependence of the spectrum on the integer time scale},pdfauthor={John M. Davis}}
+\begin{document}
+\begin{abstract}
+On two consecutive integers the boundary conditions printed in (4.51) can impose the same linear constraint. We give normalized data for which every real parameter is an eigenvalue. Moving the right boundary from $\rho(b)$ to $b$, as in the Archive of Formalized Time Scales, gives an empty spectrum for the same data. The two characteristic functions are identically zero and one, respectively. Both violate the divergence assertion of Theorem~4.100, although (4.55) holds identically and the generalized zero count vanishes. We verify these claims in Lean.
+\end{abstract}
+\maketitle
+\section{One equation and two right boundaries}
+In \cite[\S4.5, (4.51)]{BP} the equation is
+$x^{\Delta\Delta}+(q+\lambda)x^\sigma=0$, where $x^\sigma=x\circ\sigma$.
+Write $x_\lambda$ for the shooting solution with initial data
+$x_\lambda(\rho(a))=\beta$ and $x_\lambda^\Delta(\rho(a))=-\alpha$.
+These data satisfy the left boundary condition
+$R_a(x)=\alpha x(\rho(a))+\beta x^\Delta(\rho(a))=0$.
+The printed problem and the AFTS formalization \cite{AFTS} use the respective right functionals
+\begin{equation}\label{eq:right}
+ R_{\rho}(x)=\gamma x(\rho(b))+\delta x^\Delta(\rho(b)),\qquad
+ R_b(x)=\gamma x(b)+\delta x^\Delta(b).
+\end{equation}
+For each functional let its characteristic be its value on $x_\lambda$.
+Theorem~4.100 asserts that the characteristic tends to $+\infty$ as
+$\lambda\to-\infty$ and that the generalized zero count is eventually zero.
+
+\begin{proposition}
+Take $\mathbb T=\Z$, $a=1$, $b=2$, $q=0$, and
+$(\alpha,\beta,\gamma,\delta)=(-1,-1,1,0)$.
+For the printed right boundary the characteristic is zero and the spectrum is $\R$.
+For the boundary at $b$ the characteristic is one and the spectrum is empty.
+\end{proposition}
+
+\begin{proof}
+Here $\rho(k)=k-1$, $\sigma(k)=k+1$, and $x^\Delta(k)=x(k+1)-x(k)$.
+The potential is rd-continuous, the product of squared boundary coefficient norms is $2$, and the normalizations (4.53) hold:
+$\beta=\alpha\mu(\rho(a))$, $\alpha=-1$, $\delta=0$, and $\gamma=1$.
+Both endpoints are scattered on both sides, as required by (4.54).
+The equation and the shooting data give
+\begin{equation}\label{eq:rec}
+ x(k+2)=(2-\lambda)x(k+1)-x(k),\qquad
+ x_\lambda(0)=-1,\quad x_\lambda(1)=0,\quad x_\lambda(2)=1.
+\end{equation}
+Indeed $x_\lambda^\Delta(0)=1$, and the recurrence at $k=0$ gives the last value.
+For every $x$ the left functional is $-x(0)-[x(1)-x(0)]=-x(1)$.
+The printed right functional is $x(1)$, so the nonzero shooting solution satisfies both conditions for every $\lambda$.
+The right functional at $b$ is $x(2)$. Its value on $x_\lambda$ is one.
+Any solution satisfying both $x(1)=0$ and $x(2)=0$ vanishes by the recurrence in both directions.
+\end{proof}
+
+\section{The inner product and the zero count}
+Condition (4.55) concerns the shifted shooting solutions. The delta integral
+from $\rho(a)=0$ to $b=2$ on $\Z$ is a sum over $k=0,1$. Consequently, for every pair $\nu,\lambda\in\R$,
+\begin{align*}
+ \langle x_\nu^\sigma,x_\lambda^\sigma\rangle
+ &=x_\nu(1)x_\lambda(1)+x_\nu(2)x_\lambda(2)=1,\\
+ \lim_{\nu\to\lambda}\langle x_\nu^\sigma,x_\lambda^\sigma\rangle
+ &=1=\|x_\lambda^\sigma\|^2 .
+\end{align*}
+There is no integer in $(1,2)$. The only jump ending in $(1,2]$ has
+$x_\lambda(1)x_\lambda(2)=0$, so it gives no strict sign change.
+Thus $n(\lambda)=0$ for every $\lambda$. It is the characteristic limit that fails.
+
+\section{Scope of the correction and the Lean verification}
+For the right boundary at $b$, AFTS already proves divergence outside the exceptional case
+\begin{equation}\label{eq:exc}
+ \beta=\alpha\mu(\rho(a)),\qquad \delta=0,\qquad \sigma(a)=b .
+\end{equation}
+In that case AFTS proves that the characteristic equals the constant $\mu(a)>0$.
+Together these results give a necessary and sufficient condition for divergence under the AFTS standing hypotheses: at least one equality in \eqref{eq:exc} must fail. For the printed functional, the proposition establishes failure on the displayed data. A general criterion for that functional would require a separate argument.
+
+The file \texttt{Characteristic4100.lean} was checked with Lean 4.36.0 against the AFTS revision in \cite{AFTS}. It uses the library shooting solution for both functionals and defines the printed eigenvalue predicate by existence of a nontrivial solution. The declarations have the following scope.
+\begingroup\emergencystretch=3em\begin{itemize}
+\item \texttt{exampleProblem} checks the standing data and \texttt{exceptional\_data} checks \eqref{eq:exc}. The theorems \texttt{boundary\_collapse}, \texttt{characteristic\_values}, and \texttt{spectra} prove the boundary identities, the two constant values, and the eigenvalue assertions for each real parameter. The formal proof of the empty spectrum uses the library's equivalence between eigenvalues and characteristic zeros.
+\item \texttt{shifted\_inner} evaluates the delta integral, \texttt{hypothesis455} proves the limit in the library norm, and \texttt{zero\_count} proves $n(\lambda)=0$. The theorem \texttt{failed\_limits} rules out divergence for both functionals.
+\item \texttt{afts\_limit\_iff} combines the existing library results \texttt{charFun\_atBot} and \texttt{charFun\_eq\_mu}. The axiom audit of the eight main theorems reports only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+\end{itemize}\endgroup
+
+\subsection*{Acknowledgment}
+OpenAI Codex assisted in developing and checking the Lean proof and drafting this note.
+
+\begin{thebibliography}{2}
+\bibitem{BP} M. Bohner and A. Peterson, \emph{Dynamic Equations on Time Scales: An Introduction with Applications}, Birkh\"auser, Boston, 2001.
+\bibitem{AFTS} Archive of Formalized Time Scales,
+\href{https://github.com/timescales-lean/TimeScales/blob/28a1f47482f58a00d91088b7914eacc8bb51e6c1/TimeScales/SelfAdjoint/Eigenvalue/Basic.lean}{\emph{Self-adjoint eigenvalue problems}}, Lean source, revision \texttt{28a1f474}.
+\end{thebibliography}
+\end{document}
+
